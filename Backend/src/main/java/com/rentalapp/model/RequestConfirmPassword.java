@@ -1,6 +1,6 @@
 package com.rentalapp.model;
 
-import javax.validation.constraints.Email;
+import jakarta.validation.constraints.Email;
 
 public class RequestConfirmPassword {
 	

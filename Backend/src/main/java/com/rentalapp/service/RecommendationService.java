@@ -296,15 +296,12 @@ public class RecommendationService {
 				List<Property> propertyRandomList = houseRepository.findByCityOrStateOrCountry(user.getCity(),
 						user.getState(), user.getCountry());
 
-				//System.out.println(user.getCity() + user.getState() + user.getCountry());
-
 				logger.info("searchPropertyList before filtering with size={} ", propertyRandomList.size());
 				propertyRandomList = propertyRandomList.stream().filter(e -> !recommendations.contains(e.getId()))
 						.collect(Collectors.toList());
 				logger.info("propertyList size={} ", propertyList.size());
 				logger.info("propertyRandomList size={} ", propertyRandomList.size());
 
-				//propertyList.addAll(propertyRandomList);
 				if (propertyRandomList.size() > 6) {
 					return propertyRandomList.subList(0, 6);
 				}
@@ -322,7 +319,6 @@ public class RecommendationService {
 
 				return propertyRandomList;
 			} else {
-				//System.out.println("=========325==========");
 				logger.info("The search history data with get matching userdata of property list");
 
 				if (searchHistory.getCity() != null || searchHistory.getCountry() != null
@@ -364,10 +360,6 @@ public class RecommendationService {
 								.collect(Collectors.toList());
 
 						searchPropertyList.addAll(allpropertyList.subList(0, 6 - searchPropertyList.size()));
-
-//						 List<Property> newList = allpropertyList.subList(0, 6-searchPropertyList.size());
-//							
-//							searchPropertyList.addAll(newList);
 						return searchPropertyList;
 
 					} else if (searchPropertyList.size() > 6) {
@@ -383,7 +375,6 @@ public class RecommendationService {
 					}
 					return searchPropertyList;
 				} else {
-					//System.out.println("=========362==========");
 					List<Property> allpropertyList = houseRepository.findDistinctByOrderByOverAllRatingDesc();
 					if (allpropertyList.size() > 6) {
 						return allpropertyList.subList(0, 6);

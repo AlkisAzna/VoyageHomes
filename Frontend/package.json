@@ -1,52 +1,54 @@
 {
-  "name": "book-my-consultation",
-  "version": "0.1.0",
+  "name": "voyagehomes-frontend",
+  "version": "1.0.0",
   "private": true,
+  "description": "VoyageHomes - Modern Rental Property Platform Frontend",
   "dependencies": {
-    "@date-io/date-fns": "^2.15.0",
-    "@emotion/react": "^11.9.0",
-    "@emotion/styled": "^11.8.1",
-    "@mui/icons-material": "^5.6.2",
-    "@mui/lab": "^5.0.0-alpha.102",
-    "@mui/material": "^5.7.0",
-    "@mui/x-date-pickers": "^5.0.20",
-    "axios": "^1.3.4",
-    "bootstrap": "^5.2.2",
-    "bootstrap-icons": "^1.10.5",
+    "@date-io/date-fns": "^2.17.0",
+    "@emotion/react": "^11.13.3",
+    "@emotion/styled": "^11.13.0",
+    "@mui/icons-material": "^5.16.9",
+    "@mui/lab": "^5.0.0-alpha.176",
+    "@mui/material": "^5.16.9",
+    "@mui/x-date-pickers": "^6.20.2",
+    "axios": "^1.7.9",
+    "bootstrap": "^5.3.3",
+    "bootstrap-icons": "^1.11.3",
     "date-fns": "^2.30.0",
-    "dayjs": "^1.11.9",
-    "eslint-plugin-prettier": "^4.0.0",
-    "export-from-json": "^1.7.3",
+    "dayjs": "^1.11.13",
+    "eslint-plugin-prettier": "^5.2.1",
+    "export-from-json": "^1.7.4",
     "hex-rgb": "^5.0.0",
     "leaflet": "^1.9.4",
-    "material-ui-popup-state": "^3.1.1",
-    "moment": "^2.29.4",
-    "net": "^1.0.2",
-    "react": "^18.2.0",
-    "react-bootstrap": "^2.3.1",
-    "react-dom": "^18.2.0",
-    "react-hook-form": "^7.12.0",
-    "react-icons": "^4.8.0",
-    "react-lazy-load-image-component": "^1.5.4",
+    "material-ui-popup-state": "^5.3.1",
+    "moment": "^2.30.1",
+    "react": "^18.3.1",
+    "react-bootstrap": "^2.10.6",
+    "react-dom": "^18.3.1",
+    "react-hook-form": "^7.54.0",
+    "react-icons": "^5.3.0",
+    "react-lazy-load-image-component": "^1.6.2",
     "react-leaflet": "^4.2.1",
-    "react-modal": "^3.12.1",
+    "react-modal": "^3.16.1",
     "react-mui-fileuploader": "^0.2.0",
-    "react-router-dom": "^6.9.0",
-    "react-scripts": "4.0.3",
-    "react-select": "^5.7.2",
-    "react-toastify": "^9.1.2",
-    "react-world-flags": "^1.5.1",
-    "tailwind-scrollbar": "^3.0.0",
-    "typeface-roboto": "0.0.54",
-    "typescript": "^4.9.5",
-    "web-vitals": "^1.1.2",
-    "world-countries": "^4.0.0"
+    "react-router-dom": "^6.28.0",
+    "react-scripts": "5.0.1",
+    "react-select": "^5.8.3",
+    "react-toastify": "^10.0.6",
+    "react-world-flags": "^1.6.0",
+    "tailwind-scrollbar": "^3.1.0",
+    "typeface-roboto": "^1.1.13",
+    "typescript": "^5.7.2",
+    "web-vitals": "^4.2.4",
+    "world-countries": "^5.0.0"
   },
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "lint": "eslint src --ext .js,.jsx,.ts,.tsx",
+    "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx,json,css,scss,md}\""
   },
   "eslintConfig": {
     "extends": [
@@ -54,10 +56,22 @@
       "react-app/jest"
     ]
   },
-  "browserslist": [
-    ">0.2%",
-    "not dead",
-    "not op_mini all"
-  ],
-  "proxy": "https://localhost:8080"
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  },
+  "proxy": "http://localhost:8080",
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.0.1",
+    "@testing-library/user-event": "^14.5.2"
+  }
 }

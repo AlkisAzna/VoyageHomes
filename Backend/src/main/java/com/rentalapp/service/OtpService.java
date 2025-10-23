@@ -5,8 +5,8 @@ import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 
-import javax.mail.MessagingException;
-import javax.mail.internet.MimeMessage;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -38,10 +38,7 @@ public class OtpService {
 			passwordOtp.setExpiryTime(LocalDateTime.now());
 			otpRepo.save(passwordOtp);
 			sendOtpByEmail(email, otp, firstName);
-			
-		 
-		}catch (Exception e) {
-			e.printStackTrace();
+		} catch (Exception e) {
 			throw new NotFoundException(e.getMessage());
 		}
 	}
@@ -49,32 +46,24 @@ public class OtpService {
 	public String checkOTPValid(String otp, String email) {
 		if(otpRepo.existsByEmailIgnoreCase(email)) {
 			PasswordResetOtp resetOtp = otpRepo.findByOneTimePasswordAndEmail(otp, email);
+			if(resetOtp == null) {
+				throw new NotFoundException("Invalid OTP");
+			}
 			long minutes = ChronoUnit.MINUTES.between(resetOtp.getExpiryTime(), LocalDateTime.now());
 			if (minutes > 10) {
 				return "OTP has expired or enter the recent otp";
 			}
 			return "Otp is Valid..!";
+		} else {
+			throw new NotFoundException("Invalid Otp");
 		}
-			
-		else {
-			throw new NotFoundException("InValid Otp");
-		}
-	
 	}
-	
-	
-	
-	
-	
-	
-	
-	
+
 	private String generateOTP() {
 		SecureRandom random = new SecureRandom();
 		return String.format("%06d", random.nextInt(999999));
 	}
-	
-	
+
 	private void sendOtpByEmail(String email, String otp, String userName)
 			throws UnsupportedEncodingException, MessagingException {
 		MimeMessage message = javaMailSender.createMimeMessage();

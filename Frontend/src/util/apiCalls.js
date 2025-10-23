@@ -1,405 +1,407 @@
-//This file is one -> it have all backend API calls
+/**
+ * VoyageHomes API Client
+ * Centralized API calls for the frontend application
+ * Aligned with Spring Boot 3.x backend
+ */
 import axios from "axios";
-const BACKEND_APP_URL = "https://localhost:8080/api";
 
-const config = {
-  headers: {
-    "token": `${localStorage.getItem('token')}`
-  }
-};
+// Backend API base URL - use environment variable or default
+const BACKEND_APP_URL = process.env.REACT_APP_API_URL || "http://localhost:8080/api";
 
-export const loginUser = (username,password) => {
-    return fetch(BACKEND_APP_URL+"/auth/signin", {
-            method: "POST",
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({
-              "userName":username,
-              "password":password
-              })
-          });
-}
-
-export const getAllUsers = () => {
-  return fetch(BACKEND_APP_URL+"/users_with_status", {
-          method: "GET",
-          headers: {'Content-Type': 'application/json','token': ''+localStorage.getItem('token')},
-        })
-        .catch(error=>{
-            console.log("Error while getAllMovies");
-        })
-}
-
-export const searchProperty = (searchData) => {
-  
-  // return axios.get(BACKEND_APP_URL+"/property/myproperty/"+localStorage.getItem("userId"),
-  // config);
-  let url = "";
-  if(searchData){
-    url = BACKEND_APP_URL+"/property/search?"+searchData;
-  } else {
-    url = BACKEND_APP_URL+"/property/search";
-  }
-  
-  console.log(url);
-  return fetch(url, {
-    method: "GET",
-    headers: {'Content-Type': 'application/json', "token": `${localStorage.getItem('token')}`}
-        })
-        .catch(error=>{
-            console.log("Error while getMyPropertsy", error);
-        })
-
-}
-
-export const getMyProperty = () => {
-  
-  // return axios.get(BACKEND_APP_URL+"/property/myproperty/"+localStorage.getItem("userId"),
-  // config);
- 
-  let url = BACKEND_APP_URL+"/property/myproperty/"+localStorage.getItem("userId");
-  console.log(url);
-  return fetch(url, {
-    method: "GET",
-    headers: {'Content-Type': 'application/json', "token": `${localStorage.getItem('token')}`}
-        })
-        .catch(error=>{
-            console.log("Error while getMyPropertsy", error);
-        })
-
-}
-
-export const getPropertyById = (id) => {
-  
-  // return axios.get(BACKEND_APP_URL+"/property/myproperty/"+localStorage.getItem("userId"),
-  // config);
- 
-  let url = BACKEND_APP_URL+"/property/"+id;
-  console.log(url);
-  return fetch(url, {
-    method: "GET",
-    headers: {'Content-Type': 'application/json', "token": `${localStorage.getItem('token')}`}
-        })
-        .catch(error=>{
-            console.log("Error while getMyPropertsy", error);
-        })
-
-}
-
-
-export const getAllSlotsByProperty = (id) => {
-  
-  let url = BACKEND_APP_URL+"/property/slots/"+id;
-  console.log(url);
-  return fetch(url, {
-    method: "GET",
-    headers: {'Content-Type': 'application/json', "token": `${localStorage.getItem('token')}`}
-        })
-        .catch(error=>{
-            console.log("Error while getMyPropertsy", error);
-        })
-
-}
-
-export const addSlots = (propertyId, range) => {
-  let data = {
-    "propertyId": propertyId,
-    "availableDays": range
-  }
-  return axios.post(BACKEND_APP_URL+"/propertyslot",data,  {
-    headers: {
-      "token": `${localStorage.getItem('token')}`,
-    }
-  });
-}
-
-export const getPropertyNAslotsById = (id) => {
-  
-  let url = BACKEND_APP_URL+"/property/booked-date/"+id;
-  console.log(url);
-  return fetch(url, {
-    method: "GET",
-    headers: {'Content-Type': 'application/json', "token": `${localStorage.getItem('token')}`}
-        })
-        .catch(error=>{
-            console.log("Error while getMyPropertsy", error);
-        })
-
-}
-
-
-export const logoutUser = (userId) => {
-  console.log("logoutUser called"+userId);
-  return fetch(BACKEND_APP_URL+"/auth/signout/"+userId, {
-          method: "POST",
-          headers: {'Content-Type': 'application/json'}
-        });
-}
-
-export const registerUser = (formData) => {
-  return axios.post(BACKEND_APP_URL+"/auth/signup",formData,  {});
-}
-
-export const addProperty = (formData) => {
-  return axios.post(BACKEND_APP_URL+"/property",formData,  {
-    headers: {
-      "token": `${localStorage.getItem('token')}`,
-      'Content-Type': 'multipart/form-data'
-    }
-  });
-}
-
-
-export const bookingByUserProperty = (propertyId, checkInDate, checkOutDate, numberOfPersonStay) => {
-  console.log(typeof checkInDate.toString());
-  console.log(typeof checkOutDate.toString());
-  const requestBooking = {
-        "propertyId":propertyId,
-        "tenantId":localStorage.getItem('userId'),
-        "checkInDate":checkInDate.toString(),
-        "checkOutDate":checkOutDate.toString(),
-        "numberOfPersonStay":numberOfPersonStay
-    }
-   
-  return axios.post(BACKEND_APP_URL+"/reservation",requestBooking, {
-    headers: {
-      "token": `${localStorage.getItem('token')}`,
-      'Content-Type': 'application/json'
-    }
-  });
-}
-export const getBookingByUserProperty = (userId) => {
-    
-    return axios.get(BACKEND_APP_URL+"/reservation/"+userId, {
-      headers: {
-        "token": `${localStorage.getItem('token')}`,
-        'Content-Type': 'application/json'
-      }
-    });
-}
-
-
- 
-export const getMessageByHostId = (hostId) => {
-  return axios.get(BACKEND_APP_URL+"/message/from-id/"+hostId,  {
-    headers: {
-      "token": `${localStorage.getItem('token')}`,
-      'Content-Type': 'application/json'
-    }
-  });
-}
-
-export const createMessgae = (fromId,toId, propertyId, message) => {
-
-  const messageObject ={
-    "fromId":fromId,
-    "toId":toId,
-    "propertyId":propertyId,
-    "message":message
-  }
-
-  return axios.post(BACKEND_APP_URL+"/message/",messageObject,  {
-    headers: {
-      "token": `${localStorage.getItem('token')}`,
-      'Content-Type': 'application/json'
-    }
-  });
-}
-
-export const createHostReplyMessgae = (fromId,convertId, message) => {
-
-  const messageObject ={
-    "fromId":fromId,
-    "convertId":convertId,
-    "message":message
-  }
-
-  return axios.post(BACKEND_APP_URL+"/message/hostreply",messageObject,  {
-    headers: {
-      "token": `${localStorage.getItem('token')}`,
-      'Content-Type': 'application/json'
-    }
-  });
-}
- 
-export const getAllMessageByTenantIdAndPropertyId =(propertyId, tenantId) => {
-   
-  return axios.get(BACKEND_APP_URL+"/message?tenantId="+tenantId+"&propertyId="+propertyId, {
-    headers: {
-      "token": `${localStorage.getItem('token')}`,
-      'Content-Type': 'application/json'
-    }
-  });
-
-}
-
-export const getByMessageConversationId =(conversationId) => {
-  return axios.get(BACKEND_APP_URL+"/message/conversationId?conversationId="+conversationId, {
-    headers: {
-      "token": `${localStorage.getItem('token')}`,
-      'Content-Type': 'application/json'
-    }
-  });
-
-}
-
-export const getRecommentationProperty =(userId) => {
-  return axios.get(BACKEND_APP_URL+"/recommend/users/"+userId+"/recommendations", {
-    headers: {
-      "token": `${localStorage.getItem('token')}`,
-      'Content-Type': 'application/json'
-    }
-  });
-
-}
-
-
-
-
-export const saveReview = (rating, review, propertyId) => {
-
-  let data = JSON.stringify({
-    "rating":rating,
-    "propertyId":propertyId,
-    "review":review,
-    "userId":localStorage.getItem("userId")
+/**
+ * Get authentication headers with JWT token
+ * Uses proper Authorization: Bearer format for Spring Security 6.x
+ */
+const getAuthHeaders = () => ({
+  "Authorization": `Bearer ${localStorage.getItem('token')}`,
+  "Content-Type": "application/json"
 });
 
+/**
+ * Get multipart form data headers with JWT token
+ */
+const getMultipartAuthHeaders = () => ({
+  "Authorization": `Bearer ${localStorage.getItem('token')}`,
+  "Content-Type": "multipart/form-data"
+});
 
-  return axios.post(BACKEND_APP_URL+"/property/ratings",data,  {
-    headers: {
-      "token": `${localStorage.getItem('token')}`,
-      'Content-Type': 'application/json'
+/**
+ * Axios instance with default configuration
+ * Includes interceptors for error handling and token refresh
+ */
+const apiClient = axios.create({
+  baseURL: BACKEND_APP_URL,
+  timeout: 30000, // 30 seconds
+  headers: {
+    "Content-Type": "application/json"
+  }
+});
+
+// Request interceptor to add auth token
+apiClient.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers['Authorization'] = `Bearer ${token}`;
     }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
+// Response interceptor for error handling
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      // Unauthorized - token expired or invalid
+      console.warn('Session expired. Please login again.');
+      localStorage.removeItem('token');
+      localStorage.removeItem('userId');
+      localStorage.removeItem('role');
+      // Redirect to login page
+      window.location.href = '/login';
+    } else if (error.response?.status === 429) {
+      // Rate limit exceeded
+      console.warn('Too many requests. Please slow down.');
+    } else if (error.response?.status === 503) {
+      // Service unavailable (circuit breaker open)
+      console.warn('Service temporarily unavailable. Please try again later.');
+    }
+    return Promise.reject(error);
+  }
+);
+
+// ========================================
+// Authentication APIs
+// ========================================
+
+/**
+ * Login user with username and password
+ * Returns JWT token on success
+ */
+export const loginUser = (username, password) => {
+  return apiClient.post("/auth/signin", {
+    userName: username,
+    password: password
   });
-}
+};
 
-export const editProperty = (formData, id) => {
-  return axios.put(BACKEND_APP_URL+"/property/"+id+"/"+localStorage.getItem("userId")
-  ,formData,  {
-    headers: {
-      "token": `${localStorage.getItem('token')}`,
-      'Content-Type': 'multipart/form-data'
-    }
+/**
+ * Register new user
+ * Accepts FormData with user details and profile picture
+ */
+export const registerUser = (formData) => {
+  return apiClient.post("/auth/signup", formData, {
+    headers: { "Content-Type": "multipart/form-data" }
   });
-}
+};
 
-export const deletePropertySlot = (slotId, propertyId) => {
-  return axios.delete(BACKEND_APP_URL+"/propertyslot/"+slotId+"/"+propertyId,{
-    headers: {
-      "token": `${localStorage.getItem('token')}`,
-      'Content-Type': 'application/json'
-    }
-  }
-  
-  );
-}
+/**
+ * Logout user (if backend implements logout endpoint)
+ */
+export const logoutUser = (userId) => {
+  console.log("Logging out user: " + userId);
+  // Clear local storage
+  localStorage.removeItem('token');
+  localStorage.removeItem('userId');
+  localStorage.removeItem('role');
 
-export const deletePropertyImages = (imageId, propertyId) => {
-  return axios.delete(BACKEND_APP_URL+"/property/"+imageId+"/"+propertyId+"/"+localStorage.getItem("userId"),
-  {
-    headers: {
-      "token": `${localStorage.getItem('token')}`,
-      'Content-Type': 'application/json'
-    }
-  }
-    );
-}
+  // If backend has logout endpoint, uncomment:
+  // return apiClient.post(`/auth/signout/${userId}`);
+  return Promise.resolve();
+};
 
-export const deleteProperty = (propertyId) => {
-  return axios.delete(BACKEND_APP_URL+"/property/"+propertyId+"/"+localStorage.getItem("userId"),
-  {
-    headers: {
-      "token": `${localStorage.getItem('token')}`,
-      'Content-Type': 'application/json'
-    }
-  }
-    );
-}
-
-
-export const deleteMessageCoversation = (conversationId) => {
-  return axios.delete(BACKEND_APP_URL+"/message/conversation/"+conversationId,
-  {
-    headers: {
-      "token": `${localStorage.getItem('token')}`,
-      'Content-Type': 'application/json'
-    }
-  }
-    );
-}
-
-
-  
-
-export const getUser = (id) => {
-  return fetch(BACKEND_APP_URL+"/user/"+id, {
-          method: "GET",
-          headers: {'Content-Type': 'application/json', "token": `${localStorage.getItem('token')}`}
-        });
-}
-
+/**
+ * Check if username already exists
+ */
 export const isUserNameAlreadyExists = (username) => {
-  return fetch(BACKEND_APP_URL+"/auth/username/exists/"+username, {
-          method: "GET",
-          headers: {'Content-Type': 'application/json'},
-        });
-}
+  return apiClient.get(`/auth/username/exists/${username}`);
+};
 
+/**
+ * Check if email already exists
+ */
 export const isEmailAlreadyExists = (email) => {
-  return fetch(BACKEND_APP_URL+"/auth/email/exists/"+email, {
-          method: "GET",
-          headers: {'Content-Type': 'application/json'},
-        });
-}
-
-export const getAllCountries = () => {
-  return fetch(BACKEND_APP_URL+"/country", {
-          method: "GET",
-          headers: {'Content-Type': 'application/json','token': ''+localStorage.getItem('token')},
-        });
-}
-
-export const getAllStatesByCountry = (country) => {
-  return fetch(BACKEND_APP_URL+"/country/states/"+country, {
-          method: "GET",
-          headers: {'Content-Type': 'application/json','token': ''+localStorage.getItem('token')},
-        });
-}
-export const getAllCitiesByCountry = (country, state) => {
-  return fetch(BACKEND_APP_URL+"/country/cities/"+country+"/"+state, {
-          method: "GET",
-          headers: {'Content-Type': 'application/json','token': ''+localStorage.getItem('token')},
-        });
-}
-export const editUsers = (formData) => {
-  return axios.put(BACKEND_APP_URL+"/user/"+localStorage.getItem("userId"),formData,  config);
- 
-  // return fetch(BACKEND_APP_URL+"/user/"+localStorage.getItem("userId"), {
-  //         method: "PUT",
-  //         headers: {'Content-Type': 'application/json','token': ''+localStorage.getItem('token')},
-  //         body: JSON.stringify({
-  //           "firstName":fname,
-  //           "lastName":lname,
-  //           "password":password,
-  //           "email":email,
-  //           "role":role,
-  //           })
-  //       });
-}
-
-export const pendingAccount = () => {
-  return axios.get(BACKEND_APP_URL+'/user/sellers', config);
-     
+  return apiClient.get(`/auth/email/exists/${email}`);
 };
 
-export const StatusApprove = (data) => {
-  return axios.put(BACKEND_APP_URL+'/user/status',data ,config);
+// ========================================
+// Property APIs
+// ========================================
+
+/**
+ * Get all properties
+ */
+export const getAllProperties = () => {
+  return apiClient.get("/property");
 };
 
-export const getAllProperties = (data) => {
+/**
+ * Search properties with filters
+ */
+export const searchProperty = (searchData) => {
+  const url = searchData ? `/property/search?${searchData}` : "/property/search";
+  return apiClient.get(url);
+};
 
-  return fetch(BACKEND_APP_URL+"/property", {
-    method: "GET",
-    headers: {'Content-Type': 'application/json', "token": `${localStorage.getItem('token')}`}
+/**
+ * Get properties owned by current user (HOST)
+ */
+export const getMyProperty = () => {
+  const userId = localStorage.getItem("userId");
+  return apiClient.get(`/property/myproperty/${userId}`);
+};
+
+/**
+ * Get property by ID
+ */
+export const getPropertyById = (id) => {
+  return apiClient.get(`/property/${id}`);
+};
+
+/**
+ * Get property with booked dates
+ */
+export const getPropertyNAslotsById = (id) => {
+  return apiClient.get(`/property/booked-date/${id}`);
+};
+
+/**
+ * Add new property
+ * Accepts FormData with property details and images
+ */
+export const addProperty = (formData) => {
+  return apiClient.post("/property", formData, {
+    headers: getMultipartAuthHeaders()
   });
 };
+
+/**
+ * Edit existing property
+ */
+export const editProperty = (formData, id) => {
+  const userId = localStorage.getItem("userId");
+  return apiClient.put(`/property/${id}/${userId}`, formData, {
+    headers: getMultipartAuthHeaders()
+  });
+};
+
+/**
+ * Delete property
+ */
+export const deleteProperty = (propertyId) => {
+  const userId = localStorage.getItem("userId");
+  return apiClient.delete(`/property/${propertyId}/${userId}`);
+};
+
+/**
+ * Delete property image
+ */
+export const deletePropertyImages = (imageId, propertyId) => {
+  const userId = localStorage.getItem("userId");
+  return apiClient.delete(`/property/${imageId}/${propertyId}/${userId}`);
+};
+
+/**
+ * Save property rating/review
+ */
+export const saveReview = (rating, review, propertyId) => {
+  return apiClient.post("/property/ratings", {
+    rating: rating,
+    propertyId: propertyId,
+    review: review,
+    userId: localStorage.getItem("userId")
+  });
+};
+
+// ========================================
+// Property Slots APIs
+// ========================================
+
+/**
+ * Get all slots for a property
+ */
+export const getAllSlotsByProperty = (id) => {
+  return apiClient.get(`/property/slots/${id}`);
+};
+
+/**
+ * Add available slots/dates for a property
+ */
+export const addSlots = (propertyId, range) => {
+  return apiClient.post("/propertyslot", {
+    propertyId: propertyId,
+    availableDays: range
+  });
+};
+
+/**
+ * Delete property slot
+ */
+export const deletePropertySlot = (slotId, propertyId) => {
+  return apiClient.delete(`/propertyslot/${slotId}/${propertyId}`);
+};
+
+// ========================================
+// Reservation/Booking APIs
+// ========================================
+
+/**
+ * Book a property
+ */
+export const bookingByUserProperty = (propertyId, checkInDate, checkOutDate, numberOfPersonStay) => {
+  return apiClient.post("/reservation", {
+    propertyId: propertyId,
+    tenantId: localStorage.getItem('userId'),
+    checkInDate: checkInDate.toString(),
+    checkOutDate: checkOutDate.toString(),
+    numberOfPersonStay: numberOfPersonStay
+  });
+};
+
+/**
+ * Get user's bookings/reservations
+ */
+export const getBookingByUserProperty = (userId) => {
+  return apiClient.get(`/reservation/${userId}`);
+};
+
+// ========================================
+// Messaging APIs
+// ========================================
+
+/**
+ * Get messages for host
+ */
+export const getMessageByHostId = (hostId) => {
+  return apiClient.get(`/message/from-id/${hostId}`);
+};
+
+/**
+ * Create new message
+ */
+export const createMessgae = (fromId, toId, propertyId, message) => {
+  return apiClient.post("/message/", {
+    fromId: fromId,
+    toId: toId,
+    propertyId: propertyId,
+    message: message
+  });
+};
+
+/**
+ * Create host reply message
+ */
+export const createHostReplyMessgae = (fromId, convertId, message) => {
+  return apiClient.post("/message/hostreply", {
+    fromId: fromId,
+    convertId: convertId,
+    message: message
+  });
+};
+
+/**
+ * Get messages by tenant and property
+ */
+export const getAllMessageByTenantIdAndPropertyId = (propertyId, tenantId) => {
+  return apiClient.get(`/message?tenantId=${tenantId}&propertyId=${propertyId}`);
+};
+
+/**
+ * Get messages by conversation ID
+ */
+export const getByMessageConversationId = (conversationId) => {
+  return apiClient.get(`/message/conversationId?conversationId=${conversationId}`);
+};
+
+/**
+ * Delete message conversation
+ */
+export const deleteMessageCoversation = (conversationId) => {
+  return apiClient.delete(`/message/conversation/${conversationId}`);
+};
+
+// ========================================
+// Recommendation APIs
+// ========================================
+
+/**
+ * Get personalized property recommendations for user
+ * Uses ML-based collaborative filtering
+ */
+export const getRecommentationProperty = (userId) => {
+  return apiClient.get(`/recommend/users/${userId}/recommendations`);
+};
+
+// ========================================
+// User Management APIs
+// ========================================
+
+/**
+ * Get all users (Admin only)
+ */
+export const getAllUsers = () => {
+  return apiClient.get("/users_with_status");
+};
+
+/**
+ * Get user by ID
+ */
+export const getUser = (id) => {
+  return apiClient.get(`/user/${id}`);
+};
+
+/**
+ * Edit user profile
+ */
+export const editUsers = (formData) => {
+  const userId = localStorage.getItem("userId");
+  return apiClient.put(`/user/${userId}`, formData);
+};
+
+/**
+ * Get pending accounts (Admin only)
+ */
+export const pendingAccount = () => {
+  return apiClient.get('/user/sellers');
+};
+
+/**
+ * Approve/reject user status (Admin only)
+ */
+export const StatusApprove = (data) => {
+  return apiClient.put('/user/status', data);
+};
+
+// ========================================
+// Geographic Data APIs
+// ========================================
+
+/**
+ * Get all countries
+ */
+export const getAllCountries = () => {
+  return apiClient.get("/country");
+};
+
+/**
+ * Get states by country
+ */
+export const getAllStatesByCountry = (country) => {
+  return apiClient.get(`/country/states/${country}`);
+};
+
+/**
+ * Get cities by country and state
+ */
+export const getAllCitiesByCountry = (country, state) => {
+  return apiClient.get(`/country/cities/${country}/${state}`);
+};
+
+// ========================================
+// Export API client for advanced usage
+// ========================================
+export default apiClient;

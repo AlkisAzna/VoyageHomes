@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.rentalapp.entity.Property;
 import com.rentalapp.entity.PropertyMessages;
@@ -26,7 +27,7 @@ import com.rentalapp.repository.PropertyRepository;
 public class MessageService {
 
 	@Autowired
-	MessageRepository meessageRepo;
+	MessageRepository messageRepo;
 
 	@Autowired
 	PropertyRepository propertyRepo;
@@ -44,10 +45,10 @@ public class MessageService {
 
 		List<PropertyMessages> messageList = null;
 		if (fromUser.getRole().equalsIgnoreCase("host")) {
-			messageList = meessageRepo.findByFromIdAndPropertyId(requestMessage.getToId(),
+			messageList = messageRepo.findByFromIdAndPropertyId(requestMessage.getToId(),
 					requestMessage.getPropertyId());
 		} else {
-			messageList = meessageRepo.findByFromIdAndPropertyId(requestMessage.getFromId(),
+			messageList = messageRepo.findByFromIdAndPropertyId(requestMessage.getFromId(),
 					requestMessage.getPropertyId());
 		}
 
@@ -68,7 +69,7 @@ public class MessageService {
 		messages.setTo(toUser);
 
 		messages.setCreatedAt(LocalDateTime.now());
-		return meessageRepo.save(messages);
+		return messageRepo.save(messages);
 	}
 	
 	
@@ -77,7 +78,7 @@ public class MessageService {
 		User fromUser = userRepo.findById(requestMessage.getFromId())
 				.orElseThrow(() -> new NotFoundException("User Id not found"));
 
-		List<PropertyMessages> propertyMessage = meessageRepo
+		List<PropertyMessages> propertyMessage = messageRepo
 				.findByConversationIdOrderByCreatedAtDesc(requestMessage.getConvertId());
 		
 		
@@ -95,11 +96,11 @@ public class MessageService {
 		messages.setFrom(fromUser);
 
 		messages.setCreatedAt(LocalDateTime.now());
-		return meessageRepo.save(messages);
+		return messageRepo.save(messages);
 	}
 
 	public Map<String, List<PropertyMessages>> getAllMessagesUser(Long toId) {
-		List<PropertyMessages> propertyUserIdList = meessageRepo
+		List<PropertyMessages> propertyUserIdList = messageRepo
 				.findAllByPropertyUserIdOrderByCreatedAtAsc(toId);
 		Map<String, List<PropertyMessages>> map = propertyUserIdList.stream()
 				.collect(Collectors.groupingBy(PropertyMessages::getConversationId));
@@ -120,59 +121,51 @@ public class MessageService {
 
 	public List<PropertyMessages> getByMessageConversationId(String conversationId) {
 		try {
-			List<PropertyMessages> propertyMessage = meessageRepo
+			List<PropertyMessages> propertyMessage = messageRepo
 					.findByConversationIdOrderByCreatedAtDesc(conversationId);
 			return propertyMessage;
 		} catch (Exception e) {
-			e.printStackTrace();
 			throw new PropertyException(e.getMessage());
 		}
 	}
 
 	public List<PropertyMessages> getAllMessageByTenantIdAndPropertyId(Long tenantId, Long propertId) {
 		try {
-			System.out.println(tenantId);
-			User user = userRepo.findById(tenantId).orElseThrow(() -> new NotFoundException("teanant id not found"));
+			User user = userRepo.findById(tenantId).orElseThrow(() -> new NotFoundException("tenant id not found"));
 			if (!user.getRole().equalsIgnoreCase("tenant")) {
 				throw new PropertyException("This user can't get any messages. role mismatch");
 			}
-			List<PropertyMessages> propertyMessage = meessageRepo
+			List<PropertyMessages> propertyMessage = messageRepo
 					.findByFromIdAndPropertyIdOrderByCreatedAtDesc(tenantId, propertId);
-			
+
 			if(!propertyMessage.isEmpty()) {
-				return meessageRepo
+				return messageRepo
 						.findByConversationIdOrderByCreatedAtDesc(propertyMessage.get(0).getConversationId());
 			}
-
+			throw new PropertyException("No messages found for tenant and property");
 		} catch (Exception e) {
-			e.printStackTrace();
 			throw new PropertyException(e.getMessage());
 		}
-		return null;
 	}
 
-	public void deleteMessageTenantUser(Long tanatId) {
-		meessageRepo.deleteByFrom(tanatId);
+	@Transactional
+	public void deleteMessageTenantUser(Long tenantId) {
+		messageRepo.deleteByFrom(tenantId);
 	}
-	
-	
+
+	@Transactional
 	public void deleteByConversationId(String conversationId) {
 		try {
-		List<PropertyMessages> messageList = meessageRepo.findByConversationIdOrderByCreatedAtDesc(conversationId);
-		
-		if(!messageList.isEmpty()) {
-			meessageRepo.deleteAll(messageList);
-		}
-		else {
-			throw new PropertyException("conversationList is empty");
-		}
-		}
-		catch (Exception e) {
-			e.printStackTrace();
+			List<PropertyMessages> messageList = messageRepo.findByConversationIdOrderByCreatedAtDesc(conversationId);
+
+			if(!messageList.isEmpty()) {
+				messageRepo.deleteAll(messageList);
+			} else {
+				throw new PropertyException("conversationList is empty");
+			}
+		} catch (Exception e) {
 			throw new PropertyException(e.getMessage());
 		}
-		
-		
 	}
 
 }

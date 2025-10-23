@@ -9,6 +9,7 @@ import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.rentalapp.constant.Slot;
 import com.rentalapp.entity.Property;
@@ -40,6 +41,7 @@ public class ReservationService {
 	@Autowired
 	PropertySlotRepository propertySlotRepo;
 
+	@Transactional
 	public PropertyReservation reserveProperty(RequestReservation requestReservation) {
 
 		try {
@@ -90,18 +92,8 @@ public class ReservationService {
 			propertyReservation.setUser(user);
 			propertyReservation.setReservedOn(LocalDateTime.now());
 
-//			PaymentDetail paymetDetail = new PaymentDetail();
-//			paymetDetail.setAmount(paidAmount);
-//			paymetDetail.setPaymentType(requestReservation.getPaymentType());
-//			paymetDetail.setTransactionId(requestReservation.getTransactionId());
-//			paymetDetail.setTransactionTime(LocalDateTime.now());
-
-//			propertyReservation.setPaymentDetail(paymetDetail);
-
 			return reservationRepo.save(propertyReservation);
- 
 		} catch (Exception e) {
-			e.printStackTrace();
 			throw new PropertyException(e.getMessage());
 		}
 
@@ -112,12 +104,6 @@ public class ReservationService {
 		if (!user.getRole().equalsIgnoreCase("tenant")) {
 			throw new NotFoundException("user role mismatch");
 		}
-
-		List<PropertyReservation> reserList = reservationRepo.findByUserId(tenantId);
-
-		Optional<Integer> map = reserList.stream().map(e -> e.getPropertySLot().size()).findAny();
-		 
-		
-		return reserList;
+		return reservationRepo.findByUserId(tenantId);
 	}
 }

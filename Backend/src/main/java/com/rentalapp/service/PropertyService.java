@@ -13,18 +13,19 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-import javax.persistence.TypedQuery;
-import javax.persistence.criteria.CriteriaBuilder;
-import javax.persistence.criteria.CriteriaQuery;
-import javax.persistence.criteria.Join;
-import javax.persistence.criteria.Predicate;
-import javax.persistence.criteria.Root;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.TypedQuery;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -101,6 +102,7 @@ public class PropertyService {
 	@Value("${file.upload.url}")
 	private String url;
 
+	@Transactional
 	public Property saveProperty(String requestProperty, MultipartFile[] files) {
 		try {
 			RequestProperty propertyObject = objectMapper.readValue(requestProperty, RequestProperty.class);
@@ -191,75 +193,12 @@ public class PropertyService {
 					String base64 = Utils.fileToBase64(new File(fileName));
 					FileCreateRequest fileCreateRequest = new FileCreateRequest(base64, file.getOriginalFilename());
 					Result result = ImageKit.getInstance().upload(fileCreateRequest);
-					System.out.println(result.getUrl());
-					
-					/* TODO :image kit commended part end  */
-					
-//					 FileCreateRequest fileCreateRequest = new FileCreateRequest(base64,
-//					 file.getOriginalFilename());
-//					 Result result = imageKit.upload(fileCreateRequest);
-
-				
-//		            	List<String> responseFields=new ArrayList<>();
-//		            	responseFields.add("thumbnail");
-//		            	responseFields.add("tags");
-//		            	responseFields.add("customCoordinates");
-//		            	fileCreateRequest.setResponseFields(responseFields);
-//		            	List<String> tags=new ArrayList<>();
-//		            	tags.add("Software");
-//		            	tags.add("Developer");
-//		            	tags.add("Engineer");
-//		            	fileCreateRequest.setTags(tags);
-					
-
-					
 
 					PropertyImage image = new PropertyImage();
-//					TODO Uncommented below line
 					image.setImagePath(result.getUrl());
-					
-//					TODO remove or commend below line
-//					image.setImagePath("https://wallpaperaccess.com/full/3060214.jpg");
-					
 					image.setProperty(property);
 					imageList.add(image);
-
-					// PropertyImage image = new PropertyImage();
-//		            	Files.copy(file.getInputStream(), uploadPath.resolve(file.getOriginalFilename()));
-//		            	String fileDownloadUri = ServletUriComponentsBuilder.fromCurrentContextPath()
-//								//.path(fileUploadProfileDir)
-//								.path(file.getOriginalFilename().trim())
-//								.toUriString();
-//						if (file.getOriginalFilename() != null) {
-//							image.setImagePath(fileDownloadUri);
-//						}
-//						image.setProperty(property);
-//						imageList.add(image);
 				}
-
-//			        if (!Files.exists(uploadPath)) {
-//			        	
-//			            Path createDirectories = Files.createDirectories(uploadPath);
-//			            System.out.println("path="+createDirectories.getFileName());
-//			            System.out.println("path2="+createDirectories.getParent());
-//			            System.out.println("path3="+createDirectories.getRoot());
-//			        }
-//			        File file2 = ResourceUtils.getFile(String.format("classpath:%s",fileUploadProfileDir));
-//					 System.out.println(file2.getAbsolutePath());
-//				for (MultipartFile file : files) {
-//					PropertyImage image = new PropertyImage();
-//					String fileName = ImageUtils.uploadFile(file, fileUploadProfileDir);
-//					String fileNameF = StringUtils.cleanPath(file.getOriginalFilename());
-//					String fileDownloadUri = ServletUriComponentsBuilder.fromCurrentContextPath()
-//							//.path(fileUploadProfileDir)
-//							.path(fileName.trim())
-//							.toUriString();
-//					if (fileName != null) {
-//						image.setImagePath(fileDownloadUri);
-//					}
-//					image.setProperty(property);
-//					imageList.add(image);
-//				}
 			}
 
 			property.setImagePath(imageList);
@@ -267,7 +206,6 @@ public class PropertyService {
 		}
 
 		catch (Exception e) {
-			e.printStackTrace();
 			throw new PropertyException(e.getMessage());
 		}
 	}
@@ -284,9 +222,6 @@ public class PropertyService {
 			int page, int size) {
 
 		try {
-			
-			//System.out.println(country+"  "+"   "+state+"  "+ " "+city);
-			
 			if (userId != null && !userId.equals(0)) {
 				User user = userRepo.findById(userId).orElseThrow(() -> new NotFoundException("userId not found"));
 			if(user.getRole().equalsIgnoreCase("tenant")) {
@@ -502,7 +437,6 @@ public class PropertyService {
 
 			return finalPropertyList;
 		} catch (Exception e) {
-			e.printStackTrace();
 			throw new RentalAppException(e.getMessage());
 		}
 	}
@@ -558,7 +492,6 @@ public class PropertyService {
 					String base64 = Utils.fileToBase64(new File(fileName));
 					FileCreateRequest fileCreateRequest = new FileCreateRequest(base64, file.getOriginalFilename());
 					Result result = ImageKit.getInstance().upload(fileCreateRequest);
-					//System.out.println(result.getUrl());
 					PropertyImage image = new PropertyImage();
 					image.setImagePath(result.getUrl());
 					image.setProperty(updateProperty);
@@ -570,31 +503,22 @@ public class PropertyService {
 			updateProperty.setImagePath(imageList);
 			return propertyRepo.save(updateProperty);
 		} catch (Exception e) {
-			e.printStackTrace();
 			throw new NotFoundException(e.getMessage());
 		}
 	}
 
 	public void removePropertyImage(Long imageId, Long propertyId, Long userId) {
 		try {
-
 			User user = userRepo.findById(userId).orElseThrow(() -> new NotFoundException("User id not found"));
-			
-			
-			
-			Property property = propertyRepo.findById(propertyId).get();
+			Property property = propertyRepo.findById(propertyId)
+					.orElseThrow(() -> new NotFoundException("Property id not found"));
 			List<PropertyImage> imagePath = property.getImagePath();
 			if(user.getId().equals(property.getUser().getId())) {
 				propertyImageRepo.deleteById(imageId);
 				property.setImagePath(imagePath);
 				propertyRepo.save(property);
 			}
-			
-			
-			 
-			 
 		} catch (Exception e) {
-			e.printStackTrace();
 			throw new RentalAppException(e.getMessage());
 		}
 	}
@@ -630,15 +554,14 @@ public class PropertyService {
 	}
 
 	public Property findByProperty(Long id) {
-		return propertyRepo.findById(id).get();
+		return propertyRepo.findById(id)
+				.orElseThrow(() -> new NotFoundException("Property id not found"));
 	}
 
 	public Rating getRatingByProperty(long userId, long propertyId) {
 		try {
-		return ratingRepo.findByPropertyIdAndUserId(propertyId, userId);
-		}
-		catch (Exception e) {
-			e.printStackTrace();
+			return ratingRepo.findByPropertyIdAndUserId(propertyId, userId);
+		} catch (Exception e) {
 			throw new PropertyException(e.getMessage());
 		}
 	}
@@ -646,59 +569,49 @@ public class PropertyService {
 	public Property getPropertyById(long propertyId) {
 		try {
 			return propertyRepo.findById(propertyId).orElseThrow(() -> new NotFoundException("propertyId not found"));
-		}catch (Exception e) {
-			e.printStackTrace();
+		} catch (Exception e) {
 			throw new PropertyException(e.getMessage());
 		}
-		
 	}
 
 	public List<Property> getMyPropertyById(long userId) {
 		try {
-		return propertyRepo.findAllByUserIdOrderByCreatedAtDesc(userId);
-		}
-		catch (Exception e) {
-			e.printStackTrace();
+			return propertyRepo.findAllByUserIdOrderByCreatedAtDesc(userId);
+		} catch (Exception e) {
 			throw new PropertyException(e.getMessage());
 		}
 	}
 
 	public void deletePropertyById(long propertyId, long userId) {
 		try {
-		Property property = propertyRepo.findById(propertyId)
-				.orElseThrow(() -> new NotFoundException("Property id not found"));
-		if (!property.getUser().getId().equals(userId)) {
-			throw new PropertyException("Can't access for this operation");
-		}
-		propertyRepo.deleteById(propertyId);
-		}
-		catch (Exception e) {
-			e.printStackTrace();
+			Property property = propertyRepo.findById(propertyId)
+					.orElseThrow(() -> new NotFoundException("Property id not found"));
+			if (!property.getUser().getId().equals(userId)) {
+				throw new PropertyException("Can't access for this operation");
+			}
+			propertyRepo.deleteById(propertyId);
+		} catch (Exception e) {
 			throw new PropertyException(e.getMessage());
 		}
 	}
 
 	public List<LocalDate> getLocalDateByPropertyId(long propertyId) {
-		 try {
-			 List<PropertySlots> propertyList = propertySLotRepo.findByPropertyIdAndStatusNot(propertyId, "AVAILABLE");
-			 List<LocalDate> localDateList = propertyList.stream().map(e -> e.getDate()).collect(Collectors.toList());
-			 return localDateList;	 
-		 }catch (Exception e) {
-			e.printStackTrace();
+		try {
+			List<PropertySlots> propertyList = propertySLotRepo.findByPropertyIdAndStatusNot(propertyId, "AVAILABLE");
+			List<LocalDate> localDateList = propertyList.stream().map(e -> e.getDate()).collect(Collectors.toList());
+			return localDateList;
+		} catch (Exception e) {
 			throw new PropertyException(e.getMessage());
 		}
-		
 	}
-	
+
 	public List<PropertySlots> getAllSlots(long propertyId) {
-		 try {
-			 List<PropertySlots> propertyList = propertySLotRepo.findByPropertyIdAndStatusNot(propertyId, "NOTAVAILABLE");
-			 return propertyList;	 
-		 }catch (Exception e) {
-			e.printStackTrace();
+		try {
+			List<PropertySlots> propertyList = propertySLotRepo.findByPropertyIdAndStatusNot(propertyId, "NOTAVAILABLE");
+			return propertyList;
+		} catch (Exception e) {
 			throw new PropertyException(e.getMessage());
 		}
-		
 	}
 
 }

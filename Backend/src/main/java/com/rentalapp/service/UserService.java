@@ -52,9 +52,6 @@ public class UserService implements ApplicationRunner {
 	IOtpRepository otpRepo;
 
 	@Autowired
-	IUserAccountRespository UserRepo;
-
-	@Autowired
 	OtpService otpService;
 
 	@Autowired
@@ -106,13 +103,12 @@ public class UserService implements ApplicationRunner {
 			
 			
 			user.setImageUrl(signUpRequest.getImageUrl());
-			if (file != null) {	
+			if (file != null) {
 				Blob blob = new SerialBlob(file.getBytes());
 				user.setProfilePicture(blob);
 			}
 			return userRepo.save(user);
 		} catch (Exception e) {
-			e.printStackTrace();
 			throw new NotFoundException(e.getMessage());
 		}
 	}
@@ -210,7 +206,6 @@ public class UserService implements ApplicationRunner {
 			}
 			return userRepo.save(updateUser);
 		} catch (Exception e) {
-			e.printStackTrace();
 			throw new NotFoundException(e.getMessage());
 		}
 	}
@@ -220,11 +215,8 @@ public class UserService implements ApplicationRunner {
 	}
 	
 	public User getUserById(long id) {
-		User user = userRepo.findById(id).get();
-		if (user == null) {
-			throw new NotFoundException("User not found");
-		}
-		return user;
+		return userRepo.findById(id)
+				.orElseThrow(() -> new NotFoundException("User not found"));
 	}
 	
 	public List<User> getAllSellers() {
@@ -243,9 +235,9 @@ public class UserService implements ApplicationRunner {
 		User reqUser = userRepo.findByEmailIdIgnoreCase(email);
 		if (reqUser != null) {
 			String jwt = jwtutils.generateTokenSocial(email);
-			String encodeToString=reqUser.getProfilePicture();
+			String profilePicture = reqUser.getProfilePicture();
 			return new JwtResponse(jwt, reqUser.getUserId(), reqUser.getFirstName(), reqUser.getLastName(),reqUser.getUsername(),
-					reqUser.getEmailId(), reqUser.getRole(), reqUser.getStatus(), encodeToString);
+					reqUser.getEmailId(), reqUser.getRole(), reqUser.getStatus(), profilePicture);
 		} else {
 			return null;
 		}
@@ -268,22 +260,6 @@ public class UserService implements ApplicationRunner {
 			adminUser.setCreatedAt(LocalDateTime.now());
 			userRepo.save(adminUser);
 		}
-
-//		if (userRepo.findByEmailIdIgnoreCase("admin2@gmail.com") == null) {
-//			User adminUser2 = new User();
-//			adminUser2.setPassword(passwordEncoder.encode("admin@222"));
-//			adminUser2.setFirstName("admin2");
-//			adminUser2.setLastName("admin2");
-//			adminUser2.setEmailId("admin2@gmail.com");
-//			adminUser2.setRole(Role.SELLER.name().toLowerCase());
-//			adminUser2.setStreet("Jalan 20/16A, Paramount Garden");
-//			adminUser2.setCity("Petaling Jaya");
-//			adminUser2.setState("Selangor");
-//			adminUser2.setCountry("Malaysia");
-//			adminUser2.setStatus(Status.APPROVED.name());
-//			userRepo.save(adminUser2);
-//		}
-
 	}
 
 	public Boolean userNameExists(String username) {

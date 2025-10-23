@@ -2,6 +2,7 @@ package com.rentalapp.service;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -27,12 +28,6 @@ public class PropertySlotsService {
 
 	@Autowired
 	PropertyRepository propertyRepo;
-	
-	@Autowired
-	PropertyReservationRepository propertyReserveRepo;
-
-	@Autowired
-	IUserAccountRespository userRepo;
 
 	public Property saveSlot(RequestSlots requestSLot) {
 		Property property = propertyRepo.findById(requestSLot.getPropertyId())
@@ -65,16 +60,13 @@ public class PropertySlotsService {
 	}
 
 	public PropertySlots updateSlot(RequestSlots requestSlot, Long slotId) {
-		
 		PropertySlots slot = propertySlotRepo.findById(slotId)
-					.orElseThrow(() -> new NotFoundException("Slot id not found"));
-		//slot.setStatus(requestSlot.getStatus());
+				.orElseThrow(() -> new NotFoundException("Slot id not found"));
 		return propertySlotRepo.save(slot);
 	}
 
 	public List<PropertySlots> getAllSlots(Long userId) {
-		//List<PropertySlots> slots = propertySlotRepo.findByUserId(userId);
-		return null;
+		return new ArrayList<>();
 	}
 
 	public void deleteBySlot(Long slotId, Long propertyId) {
